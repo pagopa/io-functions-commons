@@ -1577,21 +1577,30 @@ describe("UnlockCode", () => {
 });
 
 describe("PathTraversalSafePathParam", () => {
-  it.each([["01ABab09"], ["service_ID-123"]])(
-    "preserves valid path segment %p",
-    input => {
-      expect(PathTraversalSafePathParam.decode(input)).toEqual(E.right(input));
-      expect(PathTraversalSafePathParamV2.decode(input)).toEqual(E.right(input));
-    }
-  );
+  it.each([
+    ["01ABab09"],
+    ["service_ID-123"],
+    ["service.id"],
+    ["first.last+tag@example.com"],
+    ["sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="],
+    ["YQ=="]
+  ])("preserves valid path segment %p", input => {
+    expect(PathTraversalSafePathParam.decode(input)).toEqual(E.right(input));
+    expect(PathTraversalSafePathParamV2.decode(input)).toEqual(E.right(input));
+  });
 
   it.each([
     [""],
-    ["service.id"],
+    ["."],
+    [".."],
+    ["service..id"],
+    ["service./id"],
+    ["service.\\id"],
     ["service/id"],
     ["service\\id"],
-    ["service+id"],
     ["service%id"],
+    ["%2e%2e"],
+    ["service.%2fid"],
     ["service id"],
     ["service\n"],
     [undefined]
