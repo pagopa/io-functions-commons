@@ -39,6 +39,7 @@ import { ThirdPartyMessage } from "../../generated/definitions/v3/ThirdPartyMess
 import { AppVersion } from "../../generated/definitions/v3/AppVersion";
 import { HttpsUrl } from "../../generated/definitions/v3/HttpsUrl";
 import { ThirdPartyData } from "../../generated/definitions/v3/ThirdPartyData";
+import { PathTraversalSafePathParam } from "../../generated/definitions/v3/PathTraversalSafePathParam";
 import { UnlockCode } from "../../generated/definitions/v3/UnlockCode";
 import { aService } from "../../__mocks__/mocks";
 
@@ -58,6 +59,7 @@ import { ThirdPartyMessage as ThirdPartyMessageV2 } from "../../generated/defini
 import { AppVersion as AppVersionV2 } from "../../generated/definitions/v2/AppVersion";
 import { HttpsUrl as HttpsUrlV2 } from "../../generated/definitions/v2/HttpsUrl";
 import { ThirdPartyData as ThirdPartyDataV2 } from "../../generated/definitions/v2/ThirdPartyData";
+import { PathTraversalSafePathParam as PathTraversalSafePathParamV2 } from "../../generated/definitions/v2/PathTraversalSafePathParam";
 import { UnlockCode as UnlockCodeV2 } from "../../generated/definitions/v2/UnlockCode";
 
 describe("ServicePayload definition", () => {
@@ -1572,4 +1574,38 @@ describe("UnlockCode", () => {
       expect(E.isLeft(decodedV2)).toBeTruthy();
     }
   );
+});
+
+describe("PathTraversalSafePathParam", () => {
+  it.each([
+    ["01ABab09"],
+    ["service_ID-123"],
+    ["service.id"],
+    ["first.last+tag@example.com"],
+    ["sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="],
+    ["YQ=="]
+  ])("preserves valid path segment %p", input => {
+    expect(PathTraversalSafePathParam.decode(input)).toEqual(E.right(input));
+    expect(PathTraversalSafePathParamV2.decode(input)).toEqual(E.right(input));
+  });
+
+  it.each([
+    [""],
+    ["."],
+    [".."],
+    ["service..id"],
+    ["service./id"],
+    ["service.\\id"],
+    ["service/id"],
+    ["service\\id"],
+    ["service%id"],
+    ["%2e%2e"],
+    ["service.%2fid"],
+    ["service id"],
+    ["service\n"],
+    [undefined]
+  ])("rejects invalid path segment %p", input => {
+    expect(E.isLeft(PathTraversalSafePathParam.decode(input))).toBe(true);
+    expect(E.isLeft(PathTraversalSafePathParamV2.decode(input))).toBe(true);
+  });
 });
