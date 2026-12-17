@@ -1,5 +1,11 @@
 ### Changelog
 
+## 33.0.0
+
+### Major Changes
+
+- 81f5190: Restrict `PathTraversalSafePathParam` to a single segment of ASCII letters, digits, `_`, `-`, `=`, `@`, `+`, and non-consecutive dots. A dot alone is not allowed.
+
 ## 32.1.0
 
 ### Minor Changes
